@@ -1,8 +1,8 @@
 // Crosshatch - the part a Home Assistant theme can't do by itself: hatching, black tiles, black icons, charts.
-// Works only while the Crosshatch theme is on; with any other theme it changes nothing.
+// Works only while the Crosshatch theme is on; with any other theme it draws nothing.
 (() => {
   if (window.crosshatch) return;
-  window.crosshatch = { version: "1.0.0" };
+  window.crosshatch = true;
   const html = document.documentElement;
   const read = (name) => getComputedStyle(html).getPropertyValue(name).trim();
 
@@ -21,7 +21,7 @@
     bars: Array.from({ length: 4 }, () => [1, 0, 0, 0]),
     dots: [[1, 0, 0, 0], [0, 0, 0, 0], [0, 0, 1, 0], [0, 0, 0, 0]],
     checker: [[1, 1, 0, 0], [1, 1, 0, 0], [0, 0, 1, 1], [0, 0, 1, 1]],
-    dither: [[1, 0], [0, 1]], 
+    dither: [[1, 0], [0, 1]],
   };
   // Lines: solid, dashes, round dots, dash-dot, thick, short dashes, thick dashes, dash-dot-dot, wide dots. [pattern, width, round]
   const DASH = [[[], 2], [[9, 5], 2], [[0.1, 5.5], 3.2, true], [[10, 4, 2, 4], 2], [[], 4], [[4, 3], 2], [[10, 5], 4], [[9, 3, 2, 3, 2, 3], 2], [[0.1, 9], 4, true]];
@@ -47,7 +47,7 @@
 
   // ---- Styles ---------------------------------------------------------------------------------------------------
   // --ch-ink and --ch-paper swap inside a black tile, so everything in it turns around by itself
-  const names = Object.keys(PATTERNS);
+  const names = ["hatch", "dots", "dither"];   // the other patterns are for charts
   const image = (n, colour) => {
     const one = tile(n, colour), d = devicePixelRatio;
     // Browsers round sizes to 1/64 px. On a screen scale like 1.3 that blurs the pattern, so repeat it until the size fits
@@ -413,6 +413,7 @@
   const sheet = new CSSStyleSheet();
   let ink = "", paper = "", drawn = "";
   const check = () => {
+    const before = ink;
     ink = read("--crosshatch-ink"); paper = read("--crosshatch-paper");
     const now = ink && ink + devicePixelRatio;
     if (now === drawn) return;
@@ -421,6 +422,7 @@
     for (const [ref, kind] of inside) { const box = ref.deref(); if (box) box.innerHTML = ink ? `<svg width="0" height="0">${drawing(kind)}</svg>` : ""; else inside.delete(ref); }
     for (const ref of maps) { const map = ref.deref(); if (map) drawMap(map); else maps.delete(ref); }
     for (const f of fixes.values()) f.sheet?.replaceSync(ink ? f.text : "");
+    if (ink && !before) start();
   };
   const add = (root) => {
     if (root.adoptedStyleSheets.includes(sheet)) return;
@@ -537,15 +539,24 @@
     new MutationObserver(put).observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ["style"] });
     put();
   };
-  const attach = Element.prototype.attachShadow;
-  Element.prototype.attachShadow = function (options) {
-    const root = attach.call(this, options);
-    area(root);
-    queueMicrotask(() => add(root));   // a moment later: each part first puts in its own styles
-    return root;
+  // If Home Assistant changes and something here fails, that part keeps its own look and the page still works
+  let told = false;
+  const safely = (work, root) => { try { work(root); } catch (error) { if (!told) console.warn("Crosshatch:", error); told = true; } };
+  // With another theme, parts of the page are only remembered, so that they can be styled if Crosshatch is chosen later
+  const waiting = new Set(); let limit = 2000;
+  const take = (root) => {
+    if (ink) { safely(area, root); queueMicrotask(() => safely(add, root)); return; }   // a moment later: each part first puts in its own styles
+    waiting.add(new WeakRef(root));
+    if (waiting.size > limit) { for (const ref of waiting) if (!ref.deref()) waiting.delete(ref); limit = waiting.size * 2 + 2000; }
   };
-  const walk = (node) => {
-    for (const el of node.querySelectorAll("*")) if (el.shadowRoot) { area(el.shadowRoot); add(el.shadowRoot); walk(el.shadowRoot); }
+  const attach = Element.prototype.attachShadow;
+  Element.prototype.attachShadow = function (options) { const root = attach.call(this, options); take(root); return root; };
+  const walk = (node) => { for (const el of node.querySelectorAll("*")) if (el.shadowRoot) { take(el.shadowRoot); walk(el.shadowRoot); } };
+  const start = () => {
+    safely(add, document);
+    for (const ref of waiting) { const root = ref.deref(); if (root) { safely(area, root); safely(add, root); } }
+    waiting.clear();
+    Object.assign(C, INK);
   };
 
   // ---- Charts ---------------------------------------------------------------------------------------------------
@@ -591,9 +602,8 @@
     if (name !== "empty") withStyle(this, () => { this.fillStyle = name === "solid" ? ink : pattern(this, name); }, () => original.apply(this, args));
     if (l.alpha >= 0.9 && name !== "solid") withStyle(this, () => { this.strokeStyle = ink; this.lineWidth = 1; this.setLineDash([]); }, () => outline.apply(this, args));
   };
-  C.fill = hatched(fill, function (path) { path instanceof Path2D ? stroke.call(this, path) : stroke.call(this); });
-  C.fillRect = hatched(fillRect, strokeRect);
-  C.stroke = function (...args) {
+  const INK = { fill: hatched(fill, function (path) { path instanceof Path2D ? stroke.call(this, path) : stroke.call(this); }), fillRect: hatched(fillRect, strokeRect) };
+  INK.stroke = function (...args) {
     if (!isChart(this)) return stroke.apply(this, args);
     const l = look(this.strokeStyle, this.globalAlpha), helper = l.number === undefined || (l.number === 0 && this.lineWidth <= 1);
     if (l.paper) return stroke.apply(this, args);
@@ -604,7 +614,7 @@
       else dash(this, l.number);
     }, () => stroke.apply(this, args));
   };
-  C.fillText = function (text, ...args) {
+  INK.fillText = function (text, ...args) {
     if (!isChart(this)) return fillText.call(this, text, ...args);
     const light = look(this.fillStyle, 1).paper && lastBlock === "solid";   // text on a block that is really dark
     withStyle(this, () => {
@@ -612,7 +622,6 @@
     }, () => { strokeText.call(this, text, ...args); fillText.call(this, text, ...args); });
   };
 
-  add(document);
   walk(document);
   new MutationObserver(check).observe(html, { attributes: true, attributeFilter: ["style"] });
   addEventListener("resize", check);

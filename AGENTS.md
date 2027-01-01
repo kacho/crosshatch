@@ -16,7 +16,7 @@ A pure black and white theme for Home Assistant, made for e-ink. These are the r
 | File | Does |
 |---|---|
 | `custom_components/crosshatch/theme.yaml` | colours and sizes. Chart colours are near black on purpose: the number N is pattern N |
-| `custom_components/crosshatch/crosshatch.js` | patterns, styles for each part, charts, map (drawn layer by layer in `drawMap`), logos. Does nothing with another theme |
+| `custom_components/crosshatch/crosshatch.js` | patterns, styles for each part, charts, map (drawn layer by layer in `drawMap`), logos. Draws nothing with another theme |
 | `custom_components/crosshatch/__init__.py` | adds both to Home Assistant, puts the theme back after "reload themes" |
 
 - `--ch-ink` and `--ch-paper` swap inside a black tile. Use these in new rules, not `--crosshatch-ink`.
@@ -32,4 +32,4 @@ A pure black and white theme for Home Assistant, made for e-ink. These are the r
 3. Look at the contact sheets in `demo/shots` (`S-*`, `F-*`). Numbers don't see ugliness.
 4. Raise `version` in `manifest.json`, or browsers keep the old script.
 
-`demo/later/validate.yml` belongs in `.github/workflows/`.
+`.github/workflows/validate.yml` checks every push. Its actions are fixed to exact commits; Dependabot proposes newer ones.

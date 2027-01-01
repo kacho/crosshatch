@@ -194,7 +194,7 @@ Crosshatch:
   here-tile-icon: var(--crosshatch-paper)
   paper-item-icon-color: var(--crosshatch-ink)
   paper-item-icon-active-color: var(--crosshatch-ink)
-  # Sidebar (the open page is inverted in card-mod-sidebar)
+  # Sidebar (crosshatch.js turns the open page black)
   sidebar-background-color: var(--crosshatch-paper)
   sidebar-icon-color: var(--crosshatch-ink)
   sidebar-text-color: var(--crosshatch-ink)
@@ -228,7 +228,6 @@ Crosshatch:
   ha-box-shadow-m: var(--crosshatch-menu-shadow)
   ha-box-shadow-l: var(--crosshatch-menu-shadow)
   bar-box-shadow: none
-  # Menu icons and dividers were grey
   # No motion
   ha-animation-duration-fast: 0ms
   ha-animation-duration-normal: 0ms

@@ -1,5 +1,6 @@
 """First start of the demo home: makes the test login and keeps it in .login.json (never in git)."""
-import json, secrets, urllib.request, urllib.parse, os
+import json, secrets, time, urllib.request, urllib.parse, os
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
 B = "http://127.0.0.1:8124"; C = B + "/"
 def call(path, data=None, token=None, form=False):
     h = {"Content-Type": "application/x-www-form-urlencoded" if form else "application/json"}
@@ -17,3 +18,12 @@ call("/api/onboarding/core_config", {}, a); call("/api/onboarding/analytics", {}
 call("/api/onboarding/integration", {"client_id": C, "redirect_uri": C + "?auth_callback=1"}, a)
 s = call("/api/states", token=a)
 print(len(s), "entities"); print("\n".join(f"{x['entity_id']} = {x['state']}" for x in s))
+# Home Assistant writes the login down only once it has fully started. Stopped before that, it forgets it
+def saved():
+    try: return t["refresh_token"] in open("config/.storage/auth").read()
+    except OSError: return False
+for _ in range(180):
+    if saved(): break
+    time.sleep(1)
+else: raise SystemExit("The login was not saved. Delete demo/config and start again.")
+print("ready")

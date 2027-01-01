@@ -12,11 +12,12 @@ from homeassistant.components.frontend import add_extra_js_url, remove_extra_js_
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import Event, HomeAssistant, callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.storage import Store
 from homeassistant.loader import async_get_integration
 from homeassistant.util.yaml import load_yaml_dict
 
-from .const import DOMAIN, NAME, USE_NOW
+from .const import BEFORE, DOMAIN, NAME, USE_NOW
 
 THEMES = "frontend_themes"
 DEFAULTS = ("frontend_default_theme", "frontend_default_dark_theme")
@@ -39,7 +40,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     add_extra_js_url(hass, script)
 
     # Home Assistant forgets a default theme that it doesn't know yet while it starts
-    saved = await Store(hass, 1, "frontend_theme").async_load() or {}
+    try:
+        saved = await Store(hass, 1, "frontend_theme").async_load() or {}
+    except (HomeAssistantError, NotImplementedError):  # its file has changed: do without it
+        saved = {}
     chosen = hass.data[DOMAIN] or {key: saved.get(key) for key in DEFAULTS}
     hass.data[DOMAIN] = chosen
 
@@ -58,19 +62,21 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     put_back()
     entry.async_on_unload(hass.bus.async_listen(UPDATED, put_back))
     if entry.data.get(USE_NOW):  # only the first time; after that the choice is the person's
-        hass.config_entries.async_update_entry(entry, data={})
+        before = {key: hass.data.get(key) for key in DEFAULTS if hass.data.get(key) != NAME}
+        hass.config_entries.async_update_entry(entry, data={BEFORE: before})
         await hass.services.async_call("frontend", "set_theme", {"name": NAME, "name_dark": NAME})
     entry.async_on_unload(lambda: remove_extra_js_url(hass, script))
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Take the theme away again. Who used it gets Home Assistant's own look."""
+    """Take the theme away again. Who used it gets the default theme from before, or Home Assistant's own look."""
     hass.data[DOMAIN] = {key: hass.data.get(key) for key in DEFAULTS}  # for when this is only a reload
     hass.data[THEMES] = {k: v for k, v in hass.data[THEMES].items() if k != NAME}
     for key, fallback in zip(DEFAULTS, ("default", None), strict=True):
         if hass.data.get(key) == NAME:
-            hass.data[key] = fallback
+            before = entry.data.get(BEFORE, {}).get(key)
+            hass.data[key] = before if before in hass.data[THEMES] or before == "default" else fallback
 
     @callback
     def tell(*_: object) -> None:
@@ -81,5 +87,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Deleted for good, so nothing needs to be remembered."""
+    """Deleted for good: save the theme from before as the default, and remember nothing."""
+    if NAME in hass.data.get(DOMAIN, {}).values():
+        light, dark = (hass.data.get(key) or "none" for key in DEFAULTS)
+        await hass.services.async_call("frontend", "set_theme", {"name": light, "name_dark": dark})
     hass.data[DOMAIN] = {}

@@ -30,6 +30,8 @@ Graphite smudges. Ink doesn't. Most themes for e-ink turn colours into greys, an
 
 ![A town map with black houses, white streets and a hatched lake, half light, half dark](images/map.png)
 
+*Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.*
+
 | Popup | Charts |
 |---|---|
 | ![The popup of a lamp: a hatched slider, and colours as words](images/popup.png) | ![Charts with solid, dashed and dotted lines](images/charts.png) |
@@ -73,12 +75,12 @@ Why an integration and not a plain theme? A theme file can only hold colours and
 ## Good to know
 
 - Tested with Home Assistant 2026.12 in Chromium, Firefox and WebKit, the engine of Safari and the Apple apps.
-- Crosshatch changes nothing while another theme is chosen.
+- Crosshatch draws nothing while another theme is chosen.
 - It restyles parts inside Home Assistant that can change with an update. If something looks wrong after one, please [open an issue](https://github.com/kacho/crosshatch/issues) with a screenshot and your version.
 
 ## Remove
 
-Choose another theme, delete **Crosshatch** in **Settings → Devices & services**, then remove it in the Marketplace.
+Choose another theme, delete **Crosshatch** in **Settings → Devices & services**, then remove it in the Marketplace. If Crosshatch had replaced another default theme, that one comes back.
 
 ## Licence
 
