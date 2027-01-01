@@ -1,0 +1,15 @@
+{
+  "domain": "crosshatch",
+  "name": "Crosshatch",
+  "after_dependencies": ["lovelace"],
+  "codeowners": ["@kacho"],
+  "config_flow": true,
+  "dependencies": ["frontend", "http"],
+  "documentation": "https://github.com/kacho/crosshatch",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/kacho/crosshatch/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "1.0.0"
+}

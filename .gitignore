@@ -1,0 +1,10 @@
+demo/config/
+demo/.login.json
+.DS_Store
+demo/shots/
+demo/clean/
+__pycache__/
+demo/art/*.woff2
+demo/preview/
+demo/jobs.json
+demo/jobs-[abx].json

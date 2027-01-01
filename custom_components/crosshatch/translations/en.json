@@ -1,0 +1,16 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Crosshatch",
+        "description": "Pure black and white, in light and dark. Reload the page afterwards to see it.",
+        "data": {
+          "use_now": "Use Crosshatch now"
+        },
+        "data_description": {
+          "use_now": "For everyone who hasn't chosen a theme of their own. You can change it any time in your profile."
+        }
+      }
+    }
+  }
+}
