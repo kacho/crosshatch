@@ -32,4 +32,4 @@ A pure black and white theme for Home Assistant, made for e-ink. These are the r
 3. Look at the contact sheets in `demo/shots` (`S-*`, `F-*`). Numbers don't see ugliness.
 4. Raise `version` in `manifest.json`, or browsers keep the old script.
 
-`.github/workflows/validate.yml` checks every push. Its actions are fixed to exact commits; Dependabot proposes newer ones.
+`.github/workflows/validate.yml` checks every push. Its actions are fixed to exact commits.
