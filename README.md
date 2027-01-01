@@ -48,7 +48,7 @@ One download. No card-mod or other add-ons needed.
 
    [![Add Crosshatch to Home Assistant](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=crosshatch)
 
-3. **Reload the page.** That's it.
+3. **Reload the page.** In the Home Assistant app, quit it completely and open it again. If tiles that are on don't turn black, the old page is still in use: clear it with **Reset frontend cache** in the app's settings, under **Debugging**.
 
 Light or dark follows your device. To choose yourself, or to use Crosshatch on one screen only, open your profile and look under **Theme**.
 

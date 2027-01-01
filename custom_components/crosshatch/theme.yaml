@@ -187,6 +187,11 @@ Crosshatch:
   info-color: var(--crosshatch-ink)
   # States and icons
   state-icon-color: var(--crosshatch-ink)
+  # For dashboards that mark the tile of the page you're on: their card_mod can read these
+  here-tile-background: var(--crosshatch-ink)
+  here-tile-text: var(--crosshatch-paper)
+  here-tile-text-secondary: var(--crosshatch-paper)
+  here-tile-icon: var(--crosshatch-paper)
   paper-item-icon-color: var(--crosshatch-ink)
   paper-item-icon-active-color: var(--crosshatch-ink)
   # Sidebar (the open page is inverted in card-mod-sidebar)

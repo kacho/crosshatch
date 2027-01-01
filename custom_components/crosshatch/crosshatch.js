@@ -147,12 +147,18 @@
       ${ON_INK} --tile-color: var(--ch-ink) !important; color: var(--ch-ink);
       background: var(--crosshatch-ink) !important; box-shadow: var(--crosshatch-tile-shadow);
     }
+    /* The tile of the page you're on (here-tile-* in the theme) is only known by its paper-coloured text: that adds the line above the shadow */
+    :is(:host(hui-button-card), :host(hui-area-card)) ha-card:not(.active) {
+      box-shadow: 0 1px 0 0 rgb(from var(--primary-text-color) ${ink.startsWith("#f") ? "0 0 0 / calc(1 - r / 255)" : "255 255 255 / calc(r / 255)"}),
+        0 4px 0 -3px var(--crosshatch-ink), 0 5px 0 -3px rgb(from var(--primary-text-color) ${ink.startsWith("#f") ? "255 255 255 / calc(1 - r / 255)" : "0 0 0 / calc(r / 255)"});
+    }
     ha-card:has(ha-tile-icon[data-state="unavailable"]) { border-style: dashed !important; box-shadow: none !important; }
     :host(hui-heading-card) ha-card, ha-card.text-only { background: none !important; border: none !important; box-shadow: none !important; }
     ha-badge.active[style*="--badge-color"] {
       ${ON_INK} --badge-color: var(--ch-ink) !important; --ha-card-background: var(--crosshatch-ink); --ha-card-box-shadow: var(--crosshatch-tile-shadow);
     }
     ha-state-icon[style], state-badge { color: var(--ch-ink) !important; filter: none !important; }
+    :host(hui-button-card) ha-state-icon[style] { color: var(--primary-text-color) !important; }
 
     /* Behind popups: every second square is black */
     dialog::backdrop { background: var(--ch-scrim) !important; image-rendering: pixelated; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
